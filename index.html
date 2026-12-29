@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Secret Messages</title>
+  <meta name="description" content="Send text between phones as sound too high for people to hear.">
+  <meta name="theme-color" content="#dfe5da" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#18211c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/barlow-semi-condensed-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Secret Messages</h1>
+      <p>Send text between phones as sound too high for people to hear.</p>
+    </header>
+
+    <div class="modes" role="tablist" aria-label="Mode">
+      <button type="button" role="tab" id="tab-send" aria-controls="panel-send" aria-selected="true">Send</button>
+      <button type="button" role="tab" id="tab-receive" aria-controls="panel-receive" aria-selected="false" tabindex="-1">Receive</button>
+    </div>
+
+    <div class="scope" aria-hidden="true">
+      <canvas id="scope"></canvas>
+      <ol class="scope-axis">
+        <li>22 kHz</li>
+        <li>21</li>
+        <li>20</li>
+        <li>19</li>
+        <li>18</li>
+        <li>17</li>
+      </ol>
+      <p id="scope-note" class="scope-note"></p>
+    </div>
+
+    <form id="panel-send" class="panel" role="tabpanel" aria-labelledby="tab-send">
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" rows="3" placeholder="Meet me by the shed at 8" aria-describedby="message-length"></textarea>
+        <p id="message-length" class="hint"></p>
+      </div>
+
+      <fieldset id="pitch" class="field">
+        <legend>Pitch</legend>
+        <div class="choices">
+          <label><input type="radio" name="pitch" value="low"><span>Low</span></label>
+          <label><input type="radio" name="pitch" value="standard" checked><span>Standard</span></label>
+          <label><input type="radio" name="pitch" value="high"><span>High</span></label>
+        </div>
+        <p id="pitch-hint" class="hint"></p>
+      </fieldset>
+
+      <button id="send-button" class="action" type="submit">Send message</button>
+      <p id="send-status" class="status" role="status"></p>
+    </form>
+
+    <section id="panel-receive" class="panel" role="tabpanel" aria-labelledby="tab-receive" hidden>
+      <button id="listen-button" class="action" type="button">Start listening</button>
+      <progress id="receive-progress" max="1" value="0" aria-label="Message arriving" hidden></progress>
+      <p id="receive-status" class="status" role="status"></p>
+      <h2>Messages</h2>
+      <ol id="messages" class="messages" role="log" aria-label="Received messages"></ol>
+      <p id="messages-empty" class="hint">Nothing yet. Messages are never saved, so they go when you close the page.</p>
+    </section>
+
+    <footer>
+      <p>Anyone nearby with this page open can read what you send, so don’t send passwords.</p>
+      <p>Dogs, cats and some children can hear these pitches. Keep the speaker away from ears and pets.</p>
+    </footer>
+  </main>
+
+  <template id="message-template">
+    <li class="message">
+      <p class="message-text"></p>
+      <div class="message-details">
+        <time></time>
+        <button type="button">Copy</button>
+      </div>
+    </li>
+  </template>
+
+  <noscript><p class="noscript">This page needs JavaScript to make and hear sound.</p></noscript>
+</body>
+</html>

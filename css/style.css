@@ -1,0 +1,380 @@
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/barlow-semi-condensed-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/barlow-semi-condensed-600.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light dark;
+
+  --case: #dfe5da;
+  --raised: #f3f6f0;
+  --ink: #16231c;
+  --ink-soft: #4b5a51;
+  --line: #a9b5aa;
+  --error: #a3260f;
+
+  /* The scope is a lit screen, so it looks the same in light and dark mode. */
+  --scope: #12201a;
+  --scope-grid: #24362d;
+  --scope-band: #1c3128;
+  --scope-text: #9db3a5;
+  --signal: #ff8a3d;
+
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --case: #18211c;
+    --raised: #232f28;
+    --ink: #e8eee6;
+    --ink-soft: #a7b5aa;
+    --line: #4a5a50;
+    --error: #ff9d85;
+    --scope: #0c1511;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--case);
+  color: var(--ink);
+  font: 500 1.0625rem/1.45 'Barlow Semi Condensed', system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+main {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+h1,
+h2,
+p,
+ol,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+header p,
+.hint,
+footer {
+  color: var(--ink-soft);
+}
+
+header p {
+  text-wrap: balance;
+}
+
+.hint {
+  font-size: 1rem;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Mode switch and pitch choices share one segmented look. */
+.modes,
+.choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.modes button,
+.choices span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: calc(var(--radius) - 4px);
+  background: none;
+  font-weight: 600;
+}
+
+.modes button {
+  font-size: 1.1875rem;
+}
+
+.modes button[aria-selected='true'],
+.choices input:checked + span {
+  background: var(--ink);
+  color: var(--case);
+}
+
+.choices label {
+  position: relative;
+  cursor: pointer;
+}
+
+.choices input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.choices input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.scope {
+  position: relative;
+  height: 11.5rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--scope);
+  color: var(--scope-text);
+}
+
+.scope canvas {
+  position: absolute;
+  inset: 0 0 0 3.5rem;
+  width: calc(100% - 3.5rem);
+  height: 100%;
+}
+
+/* 22 to 17 kHz on a scale running from 22.5 down to 16. */
+.scope-axis {
+  position: absolute;
+  top: calc(100% * 0.5 / 6.5);
+  bottom: calc(100% * 1 / 6.5);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 3rem;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.scope-axis li {
+  height: 0;
+  transform: translateY(-0.45em);
+}
+
+.scope-note {
+  position: absolute;
+  inset: 0 0 0 3.5rem;
+  display: grid;
+  place-items: center;
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.scope-note:empty {
+  display: none;
+}
+
+.panel {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  border: 0;
+}
+
+.field > label,
+legend {
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+}
+
+textarea {
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.75rem;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font-family: system-ui, sans-serif;
+  font-weight: 400;
+}
+
+textarea::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.action {
+  min-height: 3.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--signal);
+  color: #16231c;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.action:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.action.is-active {
+  background: var(--ink);
+  color: var(--case);
+}
+
+.status {
+  min-height: 2.9em;
+}
+
+.is-error {
+  color: var(--error);
+}
+
+progress {
+  width: 100%;
+  height: 0.5rem;
+  appearance: none;
+  overflow: hidden;
+  margin-block: -0.375rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--line);
+}
+
+/* Keep its space while hidden so nothing jumps when a message starts arriving. */
+progress[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+
+progress::-webkit-progress-value {
+  background: var(--signal);
+}
+
+progress::-moz-progress-bar {
+  background: var(--signal);
+}
+
+.messages {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.messages:empty {
+  display: none;
+}
+
+.message {
+  padding: 0.75rem 0.75rem 0.25rem;
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.message-text {
+  font: 400 1.1875rem/1.4 system-ui, sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-soft);
+}
+
+.message-details button {
+  min-width: 4rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+footer {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+}
+
+.noscript {
+  padding: 1rem;
+  text-align: center;
+}
